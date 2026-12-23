@@ -1,0 +1,39 @@
+# Explicit opt-in: docker compose -f compose.yaml -f compose.render.yaml up --build
+services:
+  api:
+    environment:
+      ET_RENDERER_SOCKET: /run/et-render/renderer.sock
+    volumes:
+      - render_socket:/run/et-render:ro
+    depends_on:
+      renderer:
+        condition: service_healthy
+  renderer:
+    build:
+      context: .
+      dockerfile: apps/renderer/Dockerfile
+    network_mode: none
+    user: "10001:10001"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m
+    shm_size: "256m"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:./deploy/playwright-seccomp.json
+    pids_limit: 128
+    mem_limit: 1536m
+    cpus: 1.5
+    restart: "on-failure:3"
+    volumes:
+      - render_socket:/run/et-render
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect('/run/et-render/renderer.sock'); s.close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  render_socket:

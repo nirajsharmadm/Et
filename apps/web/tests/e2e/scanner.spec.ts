@@ -1,11 +1,14 @@
 import {test,expect} from "@playwright/test"
 test("can scan, filter findings and download report",async({page})=>{
  await page.route("**/api/frameworks",r=>r.fulfill({json:[{id:"mfd",label:"Mutual Fund Distributor",regulator:"AMFI / SEBI",version:"test",checks:2}]}))
- await page.route("**/api/scan",r=>r.fulfill({json:{website:"https://example.org",framework:"Mutual Fund Distributor",frameworkId:"mfd",ruleVersion:"test",sourceReviewed:"2026-12-23",scannedAt:"2026-12-23T00:00:00Z",pages:["https://example.org"],unavailable:[],disclaimer:"Preliminary review only",checks:[{id:"MFD-01",title:"ARN identification",severity:"high",status:"observed",scope:"Public website",clause:"Section 1.3.6",source:"https://amfiindia.com",guidance:"Verify registration",evidence:[{url:"https://example.org",phrase:"ARN-12345",excerpt:"ARN-12345"}]},{id:"MFD-02",title:"Return claims",severity:"high",status:"needs-review",scope:"Website",clause:"Code",source:"https://amfiindia.com",guidance:"Review claim",evidence:[]}]}}))
+ await page.route("**/api/scan",r=>r.fulfill({json:{website:"https://example.org",framework:"Mutual Fund Distributor",frameworkId:"mfd",ruleVersion:"test",sourceReviewed:"2026-12-23",scannedAt:"2026-12-23T00:00:00Z",pages:["https://example.org"],unavailable:[],rendering:[{url:"https://example.org",status:"limited",blockedRequests:2}],disclaimer:"Preliminary review only",checks:[{id:"MFD-01",title:"ARN identification",severity:"high",status:"observed",scope:"Public website",clause:"Section 1.3.6",source:"https://amfiindia.com",guidance:"Verify registration",evidence:[{url:"https://example.org",phrase:"ARN-12345",excerpt:"ARN-12345",capture:"rendered-dom"}]},{id:"MFD-02",title:"Return claims",severity:"high",status:"needs-review",scope:"Website",clause:"Code",source:"https://amfiindia.com",guidance:"Review claim",evidence:[]}]}}))
  await page.goto("/")
  await page.getByLabel("Website URL").fill("https://example.org")
  await page.getByRole("button",{name:"Run compliance review"}).click()
  await expect(page.getByRole("heading",{name:"ARN identification"})).toBeVisible()
+ await expect(page.getByText("Rendered DOM",{exact:true})).toBeVisible()
+ await page.getByText("Coverage: 1 scanned, 0 unavailable").click()
+ await expect(page.getByText(/Limited offline JavaScript rendering/)).toBeVisible()
  await page.getByRole("button",{name:"Flagged for review"}).click()
  await expect(page.getByRole("heading",{name:"ARN identification"})).not.toBeVisible()
  await expect(page.getByRole("heading",{name:"Return claims"})).toBeVisible()

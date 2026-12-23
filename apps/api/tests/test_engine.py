@@ -48,3 +48,24 @@ def test_scan_api(monkeypatch):
         assert response.json()["ruleVersion"]
         assert client.post("/api/scan",json={"url":"example.org","type":"invalid"}).status_code==400
         assert client.post("/api/scan",content=b"x"*4097).status_code==413
+
+
+def test_scan_worker_timeout(monkeypatch):
+    from et.process import WorkerTimeout
+    def timeout(_url):
+        raise WorkerTimeout()
+    monkeypatch.setattr("et.main.crawl", timeout)
+    with TestClient(app) as client:
+        response = client.post("/api/scan", json={"url":"example.org","type":"mfd"})
+    assert response.status_code == 504
+
+
+def test_scan_worker_failure(monkeypatch):
+    from et.process import WorkerFailure
+    def failed(_url):
+        raise WorkerFailure("do not expose subprocess details")
+    monkeypatch.setattr("et.main.crawl", failed)
+    with TestClient(app) as client:
+        response = client.post("/api/scan", json={"url":"example.org","type":"mfd"})
+    assert response.status_code == 502
+    assert "subprocess details" not in response.text
