@@ -2,6 +2,7 @@ name: ET checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -39,3 +40,21 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose config -q
       - run: docker compose build
+  live-crawl:
+    # Real outbound access is intentionally opt-in except on the hardening branch.
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/development/crawler-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements.lock
+      - run: pip install -r requirements.lock
+      - name: Test public website connectivity using the real scanner
+        run: python -m scripts.live_smoke https://example.com https://prajapatimf.com

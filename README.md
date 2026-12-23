@@ -34,7 +34,7 @@ Finding meanings:
 
 ## Security and limitations
 
-Only ordinary public HTTP(S) domain names, standard ports, public IP addresses, bounded HTML size, same-site/www redirects and no HTTPS downgrades; the validated IP is pinned for the connection while TLS verifies the original hostname. This is a defense-in-depth prototype: before internet deployment, isolate the crawler from internal services and cloud metadata using an outbound firewall, add edge authentication/rate limiting, request deadlines, abuse protections, and observability. Global in-process rate/concurrency limits apply to a single API worker, not distributed replicas. DNS operations and slow header reads can exceed the nominal time budget; production isolation and hard process-level deadlines are still needed. No JS rendering, robots.txt enforcement, PDF/image extraction, registration verification or legal certification. Coverage is incomplete and visible-content matching can have false positives and negatives. Do not use this tool as a legal opinion or regulatory certification. No regulatory endorsement.
+Only ordinary public HTTP(S) domain names, standard ports, public IP addresses, bounded HTML size, same-site/www redirects and no HTTPS downgrades; the validated IP is pinned for the connection while TLS verifies the original hostname. This is a defense-in-depth prototype: before internet deployment, isolate the crawler from internal services and cloud metadata using an outbound firewall, add edge authentication/rate limiting, request deadlines, abuse protections, and observability. Global in-process rate/concurrency limits apply to a single API worker, not distributed replicas. Each static scan now runs in a separate Python process with a 35-second subprocess deadline, which kills and reaps the worker if DNS or socket reads stall. This is a time limit, not a network sandbox; production egress isolation remains required. No JS rendering, robots.txt enforcement, PDF/image extraction, registration verification or legal certification. Coverage is incomplete and visible-content matching can have false positives and negatives. Do not use this tool as a legal opinion or regulatory certification. No regulatory endorsement.
 
 ## Tests
 ```sh
@@ -45,3 +45,25 @@ npm run build
 npx playwright install chromium
 npm run test:e2e -w @et/web
 ```
+
+## Live network acceptance and deployment gate
+
+From an internet-connected environment, install the locked dependencies and run:
+```sh
+cd apps/api
+python -m scripts.live_smoke https://example.com https://prajapatimf.com
+```
+The check runs the actual scan endpoint, not a mocked HTML fixture. GitHub Actions
+also runs this acceptance check on the crawler-hardening branch and on manual
+workflow dispatch. A failed check is not a regulatory finding.
+
+GitHub Pages cannot run the FastAPI service or the Next.js standalone server.
+Use a dedicated Linux host or VM that supports the existing Compose application,
+ordinary DNS and outbound HTTPS. Keep the API internal and expose only the
+frontend through an authenticated TLS reverse proxy. Verify egress rules block
+private/internal networks, link-local ranges and metadata endpoints (IPv4 and
+IPv6) for the crawler while allowing public DNS and HTTP(S); do not route crawling
+through an unrestricted proxy. Apply network isolation and per-client abuse
+controls before public access. Run the live network acceptance check from the
+actual deployed network, not just CI. Browser-based execution stays disabled until
+a separate rendering worker and fail-closed network enforcement are available.

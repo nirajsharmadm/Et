@@ -5,7 +5,9 @@ import time
 from collections import deque
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
-from .crawler import crawl, CrawlError
+from .crawler import CrawlError
+from .isolated import crawl
+from .process import WorkerTimeout, WorkerFailure
 from .engine import PACKS, report
 
 app = FastAPI(title="ET Regulatory Scanner", version="0.2.0")
@@ -58,6 +60,10 @@ def scan(data: ScanRequest):
     try:
         pages, missed = crawl(data.url)
         return report(pages, missed, data.type)
+    except WorkerTimeout:
+        raise HTTPException(504, "Website scan exceeded its time limit.") from None
+    except WorkerFailure:
+        raise HTTPException(502, "Scanner service could not complete the review.") from None
     except CrawlError as exc:
         raise HTTPException(400, str(exc)) from None
     except (OSError, http.client.HTTPException, UnicodeError):
