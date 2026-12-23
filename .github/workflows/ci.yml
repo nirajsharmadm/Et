@@ -76,6 +76,24 @@ jobs:
       - name: Record sandbox prerequisites
         run: |
           docker compose exec -T renderer sh -c 'cat /proc/self/attr/current; cat /proc/sys/user/max_user_namespaces; grep -E "NoNewPrivs|Seccomp" /proc/self/status'
+      - name: Verify renderer has no outer namespace capabilities
+        run: |
+          docker compose exec -T renderer python - <<'PY'
+          import os
+          from pathlib import Path
+          assert os.geteuid() == 10001
+          status = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines() if ":" in line)
+          for name in ("CapEff", "CapPrm", "CapBnd"):
+              assert int(status[name].strip(), 16) == 0, name
+          assert status["NoNewPrivs"].strip() == "1"
+          assert status["Seccomp"].strip() == "2"
+          try:
+              os.chroot("/")
+          except PermissionError:
+              print("PASS: outer renderer process cannot chroot; kernel capability check remains enforced.")
+          else:
+              raise AssertionError("Outer namespace chroot was unexpectedly allowed")
+          PY
       - name: Verify real sandboxed JavaScript execution and blocked egress
         run: docker compose exec -T api python - < apps/api/scripts/renderer_smoke.py
       - name: Verify public site with optional rendering

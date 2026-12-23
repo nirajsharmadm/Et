@@ -30,7 +30,7 @@ Data path:
    CDN assets, app API calls, cross-origin frames, visual layout/PDF inspection,
    and multi-page render coverage are not supported.
 
-The tracked seccomp profile is the Playwright upstream profile from
+The tracked seccomp profile is derived from the Playwright upstream profile from
 https://github.com/microsoft/playwright/blob/v1.66.1/utils/docker/seccomp_profile.json
 (Playwright, Apache-2.0; see [license](../deploy/playwright-LICENSE.txt)). Do not use privileged mode, disable the sandbox,
 unconfine seccomp or add SYS_ADMIN to make the browser start. If the host
@@ -68,3 +68,16 @@ and set authentication, monitoring, secret management and a retention policy.
 No production host has been provisioned or verified by this implementation.
 
 The initial ubuntu-latest GitHub runner built the containers and passed the network-isolation check, but Chromium sandbox startup failed. The renderer CI job targets Ubuntu 22.04 LTS while retaining every sandbox and container protection; this is a compatibility check, not permission to disable protections.
+
+On both initial runners Chromium failed in its namespace sandbox at
+`sys_chroot("/proc/self/fdinfo/")`. The upstream Docker seccomp profile includes
+the chroot syscall only when the outer container has CAP_SYS_CHROOT, but
+Chromium uses a capability inside its newly created user namespace. ET changes
+this one syscall rule to allow the kernel to perform its own namespace
+capability check. ET does **not** grant CAP_SYS_CHROOT or any other capability
+to the outer container. The CI gate verifies all outer capability sets are
+zero, no-new-privileges and seccomp remain active, and direct outer-process
+chroot fails before starting Chromium. Additional host-level sandbox
+validation remains mandatory. References:
+https://man7.org/linux/man-pages/man2/chroot.2.html and
+https://chromium.googlesource.com/chromium/src/sandbox/+/refs/heads/main/linux/services/credentials.cc.
