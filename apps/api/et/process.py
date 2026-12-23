@@ -18,10 +18,14 @@ def invoke_worker(url: str, timeout: float = 35, command: list[str] | None = Non
     The default worker executes static Python only, never website JavaScript.
     The URL travels via stdin, not the process command line.
     """
+    return invoke_json_worker({"url": url}, timeout, command or [sys.executable, "-m", "et.scan_worker"])
+
+
+def invoke_json_worker(payload: dict, timeout: float, command: list[str]) -> dict:
     try:
         result = subprocess.run(
-            command if command is not None else [sys.executable, "-m", "et.scan_worker"],
-            input=json.dumps({"url": url}),
+            command,
+            input=json.dumps(payload),
             capture_output=True,
             text=True,
             encoding="utf-8",

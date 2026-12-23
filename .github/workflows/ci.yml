@@ -58,3 +58,38 @@ jobs:
       - run: pip install -r requirements.lock
       - name: Test public website connectivity using the real scanner
         run: python -m scripts.live_smoke https://example.com https://prajapatimf.com
+  renderer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      COMPOSE_FILE: compose.yaml:compose.render.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config -q
+      - run: docker compose build
+      - run: docker compose up -d --wait --wait-timeout 90
+      - name: Verify renderer has no network interfaces besides loopback
+        run: |
+          test "$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$(docker compose ps -q renderer)")" = none
+          docker compose exec -T renderer python -c 'import socket; assert [n for _,n in socket.if_nameindex()] == ["lo"]'
+      - name: Verify real sandboxed JavaScript execution and blocked egress
+        run: docker compose exec -T api python - < apps/api/scripts/renderer_smoke.py
+      - name: Verify public site with optional rendering
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/development/crawler-hardening'
+        run: |
+          docker compose exec -T api python - <<'PY'
+          import json, urllib.request
+          for url in ("https://example.com", "https://prajapatimf.com"):
+              req = urllib.request.Request("http://127.0.0.1:8000/api/scan",
+                  data=json.dumps({"url":url,"type":"mfd"}).encode(),
+                  headers={"Content-Type":"application/json"})
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  result = json.load(response)
+              mode = result["rendering"][0]["status"]
+              print(f"{url}: {len(result['pages'])} static pages; landing-page rendering {mode}")
+              assert mode == "limited", "Expected limited DOM rendering"
+          PY
+      - if: always()
+        run: docker compose logs --tail=80 renderer
+      - if: always()
+        run: docker compose down -v

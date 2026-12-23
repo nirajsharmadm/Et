@@ -24,6 +24,9 @@ class Page:
     url: str
     text: str
     links: list[str]
+    rendered_text: str | None = None
+    render_status: str = "not-requested"
+    blocked_requests: int = 0
 
 def validate_url(value: str) -> str:
     if not value or len(value) > 2048 or any(ord(c) < 33 or c == "\\" for c in value):
@@ -56,7 +59,8 @@ def resolve(host: str, port: int) -> str:
         raise CrawlError("Destination resolves to a non-public IP address.")
     return addresses[0]
 
-def fetch(url: str, allowed: set[str], deadline: float) -> tuple[str, bytes]:
+def fetch_resource(url: str, allowed: set[str], deadline: float, *,
+                   content_types: set[str], max_bytes: int, redirects: bool = True) -> tuple[str, bytes, str]:
     for _ in range(4):
         url = validate_url(url)
         u = urlsplit(url)
@@ -73,9 +77,11 @@ def fetch(url: str, allowed: set[str], deadline: float) -> tuple[str, bytes]:
         conn._create_connection = lambda _address, t, source_address=None: socket.create_connection((ip, port), t, source_address)
         try:
             path = u.path + ("?" + u.query if u.query else "")
-            conn.request("GET", path, headers={"User-Agent": "ET-Compliance-Review/0.2", "Accept": "text/html", "Accept-Encoding": "identity"})
+            conn.request("GET", path, headers={"User-Agent": "ET-Compliance-Review/0.2", "Accept": ", ".join(sorted(content_types)), "Accept-Encoding": "identity"})
             response = conn.getresponse()
             if response.status in (301, 302, 303, 307, 308):
+                if not redirects:
+                    raise CrawlError("Asset redirects are not followed.")
                 loc = response.getheader("Location")
                 if not loc:
                     raise CrawlError("Redirect without location.")
@@ -86,8 +92,9 @@ def fetch(url: str, allowed: set[str], deadline: float) -> tuple[str, bytes]:
                 continue
             if response.status != 200:
                 raise CrawlError(f"HTTP {response.status}")
-            if "text/html" not in response.getheader("Content-Type", "").lower():
-                raise CrawlError("Not an HTML page.")
+            mime = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
+            if mime not in content_types:
+                raise CrawlError("Unsupported content type.")
             if response.getheader("Content-Encoding", "identity").lower() != "identity":
                 raise CrawlError("Unsupported compressed response.")
             content = bytearray()
@@ -98,12 +105,17 @@ def fetch(url: str, allowed: set[str], deadline: float) -> tuple[str, bytes]:
                 if not block:
                     break
                 content.extend(block)
-                if len(content) > MAX_BYTES:
+                if len(content) > max_bytes:
                     raise CrawlError("Page exceeds size limit.")
-            return url, bytes(content)
+            return url, bytes(content), mime
         finally:
             conn.close()
     raise CrawlError("Too many redirects.")
+
+def fetch(url: str, allowed: set[str], deadline: float) -> tuple[str, bytes]:
+    final, content, _ = fetch_resource(url, allowed, deadline,
+        content_types={"text/html"}, max_bytes=MAX_BYTES)
+    return final, content
 
 def parse_page(url: str, html: bytes) -> Page:
     soup = BeautifulSoup(html, "html.parser")
@@ -119,7 +131,7 @@ def parse_page(url: str, html: bytes) -> Page:
             links.append(target)
     return Page(url, re.sub(r"\s+", " ", soup.get_text(" ", strip=True))[:120_000], list(dict.fromkeys(links)))
 
-def crawl(value: str):
+def crawl_with_root(value: str):
     root = validate_url(value)
     host = urlsplit(root).hostname
     allowed = {host, host[4:] if host.startswith("www.") else "www." + host}
@@ -145,4 +157,8 @@ def crawl(value: str):
             pending.extend(page.links)
         except (CrawlError, OSError, http.client.HTTPException) as exc:
             missed.append({"url": url, "reason": str(exc) if isinstance(exc, CrawlError) else "Connection failed"})
+    return pages, missed, content
+
+def crawl(value: str):
+    pages, missed, _ = crawl_with_root(value)
     return pages, missed
