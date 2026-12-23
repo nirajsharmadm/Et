@@ -59,7 +59,8 @@ jobs:
       - name: Test public website connectivity using the real scanner
         run: python -m scripts.live_smoke https://example.com https://prajapatimf.com
   renderer:
-    runs-on: ubuntu-latest
+    # Dedicated LTS runner with compatible user-namespace sandbox support.
+    runs-on: ubuntu-22.04
     timeout-minutes: 12
     env:
       COMPOSE_FILE: compose.yaml:compose.render.yaml
@@ -72,6 +73,9 @@ jobs:
         run: |
           test "$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$(docker compose ps -q renderer)")" = none
           docker compose exec -T renderer python -c 'import socket; assert [n for _,n in socket.if_nameindex()] == ["lo"]'
+      - name: Record sandbox prerequisites
+        run: |
+          docker compose exec -T renderer sh -c 'cat /proc/self/attr/current; cat /proc/sys/user/max_user_namespaces; grep -E "NoNewPrivs|Seccomp" /proc/self/status'
       - name: Verify real sandboxed JavaScript execution and blocked egress
         run: docker compose exec -T api python - < apps/api/scripts/renderer_smoke.py
       - name: Verify public site with optional rendering

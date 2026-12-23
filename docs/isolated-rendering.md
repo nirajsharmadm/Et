@@ -32,7 +32,7 @@ Data path:
 
 The tracked seccomp profile is the Playwright upstream profile from
 https://github.com/microsoft/playwright/blob/v1.66.1/utils/docker/seccomp_profile.json
-(Playwright, Apache-2.0). Do not use privileged mode, disable the sandbox,
+(Playwright, Apache-2.0; see [license](../deploy/playwright-LICENSE.txt)). Do not use privileged mode, disable the sandbox,
 unconfine seccomp or add SYS_ADMIN to make the browser start. If the host
 disallows sandbox namespaces, use static-only mode until a suitable host exists.
 
@@ -66,3 +66,5 @@ policy for the static API worker (private/internal/metadata IPv4 and IPv6,
 including host and cluster networks), use per-client abuse and request quotas,
 and set authentication, monitoring, secret management and a retention policy.
 No production host has been provisioned or verified by this implementation.
+
+The initial ubuntu-latest GitHub runner built the containers and passed the network-isolation check, but Chromium sandbox startup failed. The renderer CI job targets Ubuntu 22.04 LTS while retaining every sandbox and container protection; this is a compatibility check, not permission to disable protections.

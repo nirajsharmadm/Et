@@ -44,7 +44,12 @@ def render(payload: dict) -> dict:
     blocked = 0
     document_served = False
     with sync_playwright() as p:
-        browser = p.chromium.launch(chromium_sandbox=True, timeout=3500)
+        try:
+            browser = p.chromium.launch(chromium_sandbox=True, timeout=3500)
+        except Exception as exc:
+            # Launch precedes page navigation, so these diagnostics contain no website content.
+            print(f"Chromium launch failed: {str(exc)[:4000]}", file=sys.stderr)
+            raise
         try:
             context = browser.new_context(service_workers="block", accept_downloads=False)
             page = context.new_page()
