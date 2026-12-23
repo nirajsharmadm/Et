@@ -1,0 +1,47 @@
+{
+  "label": "Digital Lending Service Provider",
+  "regulator": "RBI",
+  "version": "2026.12.23-v1",
+  "reviewed": "2026-12-23",
+  "rules": [
+    {
+      "id": "LSP-01",
+      "title": "Lender identification and links",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a78(iv)",
+      "patterns": [
+        "\\b(?:regulated entity|lending partner|lender)\\b"
+      ],
+      "guidance": "Verify links to relevant regulated entities' required disclosure pages.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "LSP-02",
+      "title": "Grievance officer",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a711",
+      "patterns": [
+        "\\b(?:nodal grievance|grievance redressal officer)\\b"
+      ],
+      "guidance": "Verify officer details and complaint facility.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "LSP-03",
+      "title": "Privacy and data handling",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a713(ii), \u00a714",
+      "patterns": [
+        "\\bprivacy policy\\b"
+      ],
+      "guidance": "Check public policy and storage, sharing, security and deletion details.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    }
+  ]
+}

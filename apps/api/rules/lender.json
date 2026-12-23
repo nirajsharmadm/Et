@@ -1,0 +1,73 @@
+{
+  "label": "Digital Lending Regulated Entity",
+  "regulator": "RBI",
+  "version": "2026.12.23-v1",
+  "reviewed": "2026-12-23",
+  "rules": [
+    {
+      "id": "RBI-01",
+      "title": "Digital lending products and partners",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a78(iv)(1)\u2013(2)",
+      "patterns": [
+        "\\b(?:lending service provider|digital lending app|lending partners?)\\b"
+      ],
+      "guidance": "Verify complete, current list of digital lending products, apps, partners and activities.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "RBI-02",
+      "title": "Grievance officer",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a78(iv)(3), \u00a711",
+      "patterns": [
+        "\\b(?:nodal grievance|grievance redressal officer)\\b"
+      ],
+      "guidance": "Verify prominent named officer, contacts and complaint submission option.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "RBI-03",
+      "title": "RBI complaint portal",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a78(iv)(4)",
+      "patterns": [
+        "\\b(?:complaint management system|cms\\.rbi\\.org\\.in)\\b"
+      ],
+      "guidance": "Verify working link to RBI CMS.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "RBI-04",
+      "title": "Sachet portal",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a78(iv)(4)",
+      "patterns": [
+        "\\bsachet\\b"
+      ],
+      "guidance": "Verify working link to the Sachet portal.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "RBI-05",
+      "title": "Privacy policy",
+      "source": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848",
+      "clause": "\u00a713(ii), \u00a714",
+      "patterns": [
+        "\\bprivacy policy\\b"
+      ],
+      "guidance": "Inspect published policy and required data retention, collection, sharing and destruction disclosures.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    }
+  ]
+}

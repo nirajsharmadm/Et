@@ -1,0 +1,58 @@
+{
+  "label": "Insurance Distribution Channel",
+  "regulator": "IRDAI",
+  "version": "2026.12.23-v1",
+  "reviewed": "2026-12-23",
+  "rules": [
+    {
+      "id": "IR-01",
+      "title": "Product risk and exclusions",
+      "source": "https://www.financialservices.gov.in/sites/default/files/Act-Policies/2026-01/IRDAI--Protection-of--Policyholder-s-Interests--operations-and-allied-matters-of-insurers--Regulations--2024-01.pdf",
+      "clause": "Regulation 27(4)(d)\u2013(f)",
+      "patterns": [
+        "\\b(?:exclusions|limitations|terms and conditions)\\b"
+      ],
+      "guidance": "For specific product promotions, verify important exclusions and limits are prominent and legible.",
+      "mode": "manual",
+      "severity": "high",
+      "scope": "Product advertisements"
+    },
+    {
+      "id": "IR-02",
+      "title": "Insurer versus intermediary positioning",
+      "source": "https://www.financialservices.gov.in/sites/default/files/Act-Policies/2026-01/IRDAI--Protection-of--Policyholder-s-Interests--operations-and-allied-matters-of-insurers--Regulations--2024-01.pdf",
+      "clause": "Regulation 27(3)",
+      "patterns": [
+        "\\b(?:our insurance products|our policies)\\b"
+      ],
+      "guidance": "Check whether marketing misleadingly suggests the intermediary underwrites insurance itself.",
+      "mode": "flag",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "IR-03",
+      "title": "Fair and accurate advertising",
+      "source": "https://www.financialservices.gov.in/sites/default/files/Act-Policies/2026-01/IRDAI--Protection-of--Policyholder-s-Interests--operations-and-allied-matters-of-insurers--Regulations--2024-01.pdf",
+      "clause": "Regulation 27(1), (4)",
+      "patterns": [
+        "\\b(?:risk[- ]free|no exclusions|guaranteed approval)\\b"
+      ],
+      "guidance": "Review the actual product terms and surrounding language; some guarantees may be legitimate.",
+      "mode": "flag",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "IR-04",
+      "title": "Insurer approval of advertisements",
+      "source": "https://www.financialservices.gov.in/sites/default/files/Act-Policies/2026-01/IRDAI--Protection-of--Policyholder-s-Interests--operations-and-allied-matters-of-insurers--Regulations--2024-01.pdf",
+      "clause": "Regulation 28",
+      "patterns": [],
+      "guidance": "Verify written insurer approval where applicable; not verifiable from public website text.",
+      "mode": "manual",
+      "severity": "high",
+      "scope": "Public website content"
+    }
+  ]
+}

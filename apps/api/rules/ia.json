@@ -1,0 +1,75 @@
+{
+  "label": "Investment Adviser",
+  "regulator": "SEBI",
+  "version": "2026.12.23-v1",
+  "reviewed": "2026-12-23",
+  "rules": [
+    {
+      "id": "IA-01",
+      "title": "Registration details",
+      "source": "https://www.sebi.gov.in/sebi_data/faqfiles/aug-2025/1755174193178.pdf",
+      "clause": "FAQ 43",
+      "patterns": [
+        "\\bINA\\s*\\d{6,12}\\b"
+      ],
+      "guidance": "Verify registered entity name, category, registration validity, address, principal officer and regional SEBI office.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "IA-02",
+      "title": "Investor Charter publication",
+      "source": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2025/1748863758785.pdf",
+      "clause": "Circular 2025/80, paragraphs 4\u20135",
+      "patterns": [
+        "\\binvestor charter\\b"
+      ],
+      "guidance": "Verify prominence, correct version and actual published content.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "IA-03",
+      "title": "Monthly complaint data",
+      "source": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2025/1748863758785.pdf",
+      "clause": "Circular 2025/80, paragraphs 4\u20135",
+      "patterns": [
+        "\\bcomplaints? (?:received|data|status|redressal|report)\\b",
+        "\\bmonthly complaints?\\b",
+        "\\bcomplaints? disclosure\\b"
+      ],
+      "guidance": "Check monthly statement, prescribed format, date and totals.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "IA-04",
+      "title": "Grievance and redressal information",
+      "source": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2025/1748863758785.pdf",
+      "clause": "Circular 2025/80, paragraphs 4\u20135",
+      "patterns": [
+        "\\b(?:grievance|scores|online dispute resolution)\\b"
+      ],
+      "guidance": "Verify contact details, escalation channels and current redressal process.",
+      "mode": "signal",
+      "severity": "medium",
+      "scope": "Public website content"
+    },
+    {
+      "id": "IA-05",
+      "title": "Return guarantees",
+      "source": "https://www.sebi.gov.in/sebi_data/faqfiles/aug-2025/1755174193178.pdf",
+      "clause": "FAQ 41 / advertisement code referenced",
+      "patterns": [
+        "\\b(?:guaranteed|assured|risk[- ]free)\\s+returns?\\b"
+      ],
+      "guidance": "Review the applicable advertisement code and the context of each claim.",
+      "mode": "flag",
+      "severity": "high",
+      "scope": "Public website content"
+    }
+  ]
+}

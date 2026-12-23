@@ -1,14 +1,47 @@
-# ET — Website Regulatory Compliance Review
-Run with Node.js >=20: `npm start`. Open http://localhost:3000.
+# ET — Regulatory website review
 
-First release supports preliminary public website content checks for **AMFI/SEBI Mutual Fund Distributors** and **SEBI Investment Advisers**. It fetches up to seven public HTML pages, does not run JavaScript, identifies regulatory text signals, lists evidence URLs, suggests manual verification, and exports a JSON report.
+A Next.js/React/TypeScript + FastAPI monorepo for preliminary evidence-led Indian website compliance screening. The earlier Node/HTML prototype is preserved in Git history.
 
-**Not a compliance certificate.** Missing keywords are not proof of violations; found keywords are not proof of compliance. Check licensing, contextual use of text, effective rule dates, and applicability manually. The scanner is not approved or endorsed by regulators.
+## Run locally
+Requirements: Node 24, Python 3.12 (or Docker Compose).
+```sh
+npm ci
+python -m venv .venv
+source .venv/bin/activate
+pip install -r apps/api/requirements.lock
+cd apps/api && uvicorn et.main:app --port 8000 --host 127.0.0.1
+```
+In another terminal from the repo root: `npm run dev`. Open http://localhost:3000. API requests are proxied by Next.js; set API_ORIGIN before building to use another backend.
 
-Security: HTTP(S) public-host validation, DNS checks, bounded response sizes and timeouts, redirect checks, concurrent scan cap. **Before public deployment**, add outbound network egress blocking of internal IP ranges to close DNS rebinding risk, user rate limits, and a job queue. Do not deploy this scanner to an unrestricted public server without those controls.
+Alternatively: `docker compose up --build`. The web port binds only to localhost; the API is not mapped to the host.
 
-Regulatory starting points:
-- https://www.amfiindia.com/Themes/Theme1/downloads/FAQsonRoleofMFDsAdvts.pdf
-- https://www.amfiindia.com/uploads/AMFI_Master_Cicular_for_MF_Ds_3c7f5ee44f.pdf
-- https://www.sebi.gov.in/sebi_data/faqfiles/aug-2025/1755174193178.pdf
-- https://www.sebi.gov.in/legal/circulars/dec-2021/publishing-of-investor-charter-and-disclosure-of-investor-complaints-by-investment-advisers-on-their-websites-mobile-applications_54585.html
+## Architecture
+
+- `apps/web`: Next.js 16, React 19, strict TypeScript, Tailwind 4 utilities, shadcn-style Radix/CVA components, Motion and Lucide. Frontend includes filters, evidence cards, source links, JSON export and browser Print / Save as PDF.
+- `apps/api`: FastAPI, Python 3.12, Pydantic, Beautiful Soup; seven versioned JSON rule packs in `rules/`. Up to seven public HTML pages, discovery of relevant internal links, bounded fetches, DNS resolution checks and IP-pinned HTTP/TLS connections.
+- CI: frontend typecheck/unit/build, mocked browser flows at desktop/mobile widths, backend pytest, container build. npm and Python dependencies are locked.
+- No paid APIs; no accounts or retained reports. PostgreSQL, SQLAlchemy, pgvector and Redis/Celery are intentionally deferred until authenticated historical audits, a regulatory document corpus and asynchronous jobs are needed. Playwright is used for browser tests, not arbitrary website rendering; enable active page execution only in a separately isolated crawler with network egress policy.
+
+## Rule coverage
+
+The selected entity type determines applicability, not a guessed regulator. Current initial packs: AMFI/MFD, SEBI IA, SEBI RA, SEBI stock broker, RBI digital-lending regulated entity, RBI lending service provider and IRDAI insurance distribution channel. Rules record source URL, section, scope, version, source-review date, priority, detection pattern and recommended verification. They are a limited screening checklist; not a complete legal inventory. Sources were selected from official AMFI, SEBI, RBI, and government-published IRDAI materials on 2026-12-23. Check for amendments and supersession before relying on any finding.
+
+Finding meanings:
+- **Signal observed**: website text matched a pattern; not proof of compliance.
+- **Not detected**: pattern did not appear in retrieved content; not proof of violation.
+- **Flagged for review**: wording may require contextual review, including negation or references to other entities.
+- **Manual review**: cannot reliably be verified by static content matching.
+
+## Security and limitations
+
+Only ordinary public HTTP(S) domain names, standard ports, public IP addresses, bounded HTML size, same-site/www redirects and no HTTPS downgrades; the validated IP is pinned for the connection while TLS verifies the original hostname. This is a defense-in-depth prototype: before internet deployment, isolate the crawler from internal services and cloud metadata using an outbound firewall, add edge authentication/rate limiting, request deadlines, abuse protections, and observability. Global in-process rate/concurrency limits apply to a single API worker, not distributed replicas. DNS operations and slow header reads can exceed the nominal time budget; production isolation and hard process-level deadlines are still needed. No JS rendering, robots.txt enforcement, PDF/image extraction, registration verification or legal certification. Coverage is incomplete and visible-content matching can have false positives and negatives. Do not use this tool as a legal opinion or regulatory certification. No regulatory endorsement.
+
+## Tests
+```sh
+npm run typecheck
+npm test
+npm run build
+(cd apps/api && ../../.venv/bin/pytest -q)
+npx playwright install chromium
+npm run test:e2e -w @et/web
+```

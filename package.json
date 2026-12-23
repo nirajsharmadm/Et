@@ -1,14 +1,1 @@
-{
-  "name": "et-compliance-scanner",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test"
-  },
-  "engines": {
-    "node": ">=20"
-  }
-}
+{"name":"et-compliance","private":true,"workspaces":["apps/web"],"scripts":{"dev":"npm run dev -w @et/web","build":"npm run build -w @et/web","test":"npm run test -w @et/web","typecheck":"npm run typecheck -w @et/web"},"engines":{"node":">=22.12"}}

@@ -1,0 +1,88 @@
+{
+  "label": "Mutual Fund Distributor",
+  "regulator": "AMFI / SEBI",
+  "version": "2026.12.23-v1",
+  "reviewed": "2026-12-23",
+  "rules": [
+    {
+      "id": "MFD-01",
+      "title": "ARN identification",
+      "source": "https://www.amfiindia.com/uploads/AMFI_Master_Cicular_for_MF_Ds_3c7f5ee44f.pdf",
+      "clause": "\u00a71.3.6",
+      "patterns": [
+        "\\bARN\\s*[-:]?\\s*\\d{3,9}\\b"
+      ],
+      "guidance": "Verify the ARN, registered name and validity independently.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "MFD-02",
+      "title": "Distributor designation",
+      "source": "https://www.amfiindia.com/uploads/AMFI_Master_Cicular_for_MF_Ds_3c7f5ee44f.pdf",
+      "clause": "\u00a71.3.6",
+      "patterns": [
+        "amfi[\\s-]+registered\\s+mutual\\s+fund\\s+distributor"
+      ],
+      "guidance": "Confirm the required designation is adjacent to the name and legible.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "MFD-03",
+      "title": "Potentially restricted advisory nomenclature",
+      "source": "https://www.amfiindia.com/uploads/AMFI_Master_Cicular_for_MF_Ds_3c7f5ee44f.pdf",
+      "clause": "\u00a71.3.1\u20131.3.5",
+      "patterns": [
+        "\\b(?:investment|financial|wealth)\\s+advis[eo]r\\b",
+        "\\bwealth managers?\\b"
+      ],
+      "guidance": "Review branding and any separate SEBI registration (not merely a reference to advisers).",
+      "mode": "flag",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "MFD-04",
+      "title": "Commission and regular plan disclosure",
+      "source": "https://www.amfiindia.com/uploads/AMFI_Master_Cicular_for_MF_Ds_3c7f5ee44f.pdf",
+      "clause": "Code of Conduct, material information and digital investment facilities",
+      "patterns": [
+        "\\bcommission(?:s)?\\b",
+        "\\bregular plan\\b"
+      ],
+      "guidance": "If offering online investment facilities, verify clear regular-plan and commission disclosure; also verify scheme-specific conflict disclosures.",
+      "mode": "signal",
+      "severity": "medium",
+      "scope": "Digital investment facilities / recommendations"
+    },
+    {
+      "id": "MFD-05",
+      "title": "Return claims",
+      "source": "https://www.amfiindia.com/uploads/AMFI_Master_Cicular_for_MF_Ds_3c7f5ee44f.pdf",
+      "clause": "Code of Conduct, mis-selling",
+      "patterns": [
+        "\\b(?:guaranteed|assured|risk[- ]free|fixed)\\s+returns?\\b"
+      ],
+      "guidance": "Assess claims in context; do not interpret a risk warning or unrelated product as a violation.",
+      "mode": "flag",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "MFD-06",
+      "title": "Financial planning positioning",
+      "source": "https://www.amfiindia.com/Themes/Theme1/downloads/FAQsonRoleofMFDsAdvts.pdf",
+      "clause": "FAQ 1(e)",
+      "patterns": [
+        "\\bfinancial (?:planning|advice)\\b"
+      ],
+      "guidance": "Verify whether such service is actually offered and separate IA registration and division exist.",
+      "mode": "flag",
+      "severity": "high",
+      "scope": "Public website content"
+    }
+  ]
+}

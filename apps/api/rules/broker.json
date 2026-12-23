@@ -1,0 +1,49 @@
+{
+  "label": "Stock Broker",
+  "regulator": "SEBI",
+  "version": "2026.12.23-v1",
+  "reviewed": "2026-12-23",
+  "rules": [
+    {
+      "id": "SB-02",
+      "title": "Investor Charter publication",
+      "source": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1740135808079.pdf",
+      "clause": "Circular 2025/22, paragraphs 4\u20135",
+      "patterns": [
+        "\\binvestor charter\\b"
+      ],
+      "guidance": "Verify prominence, correct version and actual published content.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "SB-03",
+      "title": "Monthly complaint data",
+      "source": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1740135808079.pdf",
+      "clause": "Circular 2025/22, paragraphs 4\u20135",
+      "patterns": [
+        "\\bcomplaints? (?:received|data|status|redressal|report)\\b",
+        "\\bmonthly complaints?\\b",
+        "\\bcomplaints? disclosure\\b"
+      ],
+      "guidance": "Check monthly statement, prescribed format, date and totals.",
+      "mode": "signal",
+      "severity": "high",
+      "scope": "Public website content"
+    },
+    {
+      "id": "SB-04",
+      "title": "Grievance and redressal information",
+      "source": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1740135808079.pdf",
+      "clause": "Circular 2025/22, paragraphs 4\u20135",
+      "patterns": [
+        "\\b(?:grievance|scores|online dispute resolution)\\b"
+      ],
+      "guidance": "Verify contact details, escalation channels and current redressal process.",
+      "mode": "signal",
+      "severity": "medium",
+      "scope": "Public website content"
+    }
+  ]
+}
